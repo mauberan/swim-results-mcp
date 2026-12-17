@@ -1,0 +1,23 @@
+#!/bin/sh
+# Download a small, varied sample of Israeli meets to data/json and the database, then write data/report/report.md.
+#   ./sample                         results PDF per meet (fast)
+#   ./sample --no-db                 files only
+#   ./sample --via html --splits     loglig pages + splits (many more requests)
+set -e
+cd "$(dirname "$0")"
+
+# isr.org.il compIDs:
+#   16713 youth + senior national championship, winter 2025      (pool swimming)
+#   6623  youth + senior national championship, summer 2025      (pool swimming)
+#   16718 young ages national championship, winter 2026          (pool swimming)
+#   16789 ages 8-11 championship, north district, winter 2026    (pool swimming)
+#   16762 young ages league round 3, Bat Yam, Dec 2025           (pool swimming)
+#   16738 open league round 1, Maccabi Haifa, Nov 2025           (pool swimming)
+#   16714 masters national championship, winter 2025             (masters)
+SAMPLE=16713,6623,16718,16789,16762,16738,16714
+
+docker compose build scraper
+./scrape --source isr --competitions "$SAMPLE" "$@"
+./report --source isr --competitions "$SAMPLE"
+echo
+echo "Done. Open data/report/report.md"

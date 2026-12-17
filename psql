@@ -1,0 +1,6 @@
+#!/bin/sh
+# ./psql                       SQL prompt as the owner
+# ./psql -c "select * from v_competitions limit 5"
+cd "$(dirname "$0")" || exit 1
+docker compose up -d --wait db || exit 1
+exec docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' psql "$@"

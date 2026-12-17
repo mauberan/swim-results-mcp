@@ -1,0 +1,23 @@
+# Downloaded results: names and birth years of real swimmers, many of them
+# children. They stay on your computer and must never be committed.
+data/
+data/pdfs/
+*.pdf
+*.lxf
+*.sql.gz
+*.dump
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Python, macOS, editors
+__pycache__/
+*.pyc
+.venv/
+logs/
+.DS_Store
+.idea/
+.vscode/
+.claude/

@@ -1,0 +1,80 @@
+# swim-results-mcp: swimming results -> PostgreSQL -> MCP server
+#
+#   docker compose up -d --build   database (5434), Adminer (http://localhost:8080),
+#                                  MCP server (http://localhost:8000/mcp)
+#   ./scrape                       download results and write them to the database
+#   ./load                         load saved files (data/json) into the database
+#
+# Every port is bound to 127.0.0.1: only this computer can connect. The database
+# holds personal data, so think twice before opening it up. Settings go in .env.
+
+name: swim-results-mcp
+
+x-db-env: &db-env
+  POSTGRES_DB: ${POSTGRES_DB:-swim}
+  POSTGRES_USER: ${POSTGRES_USER:-swim}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-swim}
+
+services:
+  # On first start (empty volume) it runs db/ in order: tables, views, read-only login.
+  db:
+    image: postgres:16
+    environment:
+      <<: *db-env
+      MCP_DB_PASSWORD: ${MCP_DB_PASSWORD:-mcp_reader}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Web database browser (System: PostgreSQL, Server: db)
+  adminer:
+    image: adminer:latest
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Run on demand: ./scrape, ./load, ./report, ./competitions, ./test
+  scraper:
+    build: ./scraper
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-swim}:${POSTGRES_PASSWORD:-swim}@db:5432/${POSTGRES_DB:-swim}
+      USER_AGENT: ${USER_AGENT:-}
+      REQUEST_DELAY: ${REQUEST_DELAY:-2}           # seconds between requests (+ jitter)
+      COMPETITION_PAUSE: ${COMPETITION_PAUSE:-15}  # extra seconds between competitions
+      MAX_RETRIES: ${MAX_RETRIES:-4}               # on 429: wait 60, 120, 240, 480 s, then stop
+      RETRY_BASE: ${RETRY_BASE:-60}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./data:/data                     # downloads and results stay on this computer
+      - ./scraper:/app                   # code edits apply without rebuilding
+                                         # (rebuild only when requirements.txt changes)
+
+  # Reads the views as mcp_reader (read-only) and serves them to AI clients.
+  mcp:
+    build: ./mcp
+    environment:
+      DATABASE_URL: postgresql://mcp_reader:${MCP_DB_PASSWORD:-mcp_reader}@db:5432/${POSTGRES_DB:-swim}
+      MCP_PORT: "8000"
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,0 +1,5 @@
+#!/bin/sh
+# ./competitions [--source isr]   list competitions with the league and pool course they would get
+#                                 -> data/report/<source>_competitions.csv (no results downloaded)
+cd "$(dirname "$0")" || exit 1
+exec docker compose run --rm --no-deps scraper competitions.py "$@"

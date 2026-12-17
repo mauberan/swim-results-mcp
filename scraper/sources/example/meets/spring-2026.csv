@@ -1,0 +1,11 @@
+event,category,place,lane,swimmers,club,time
+50 Freestyle,Girls 12-13,1,4,Ada Example (2013),Otters,28.91
+50 Freestyle,Girls 12-13,2,5,Bea Sample (2014),Herons,29.57
+50 Freestyle,Girls 12-13,3,3,Cleo Placeholder (2013),Otters,30.02
+50 Backstroke,Girls 12-13,1,4,Bea Sample (2014),Herons,33.40
+50 Backstroke,Girls 12-13,,5,Ada Example (2013),Otters,DQ
+100 Breaststroke,Boys 12-13,1,4,Dan Demo (2013),Otters,1:18.25
+100 Breaststroke,Boys 12-13,2,3,Eli Fictional (2014),Herons,1:21.60
+50 Butterfly,Boys 12-13,1,4,Finn Invented (2013),Otters,31.12
+50 Butterfly,Boys 12-13,,5,Eli Fictional (2014),Herons,DNS
+4x50 Medley Relay,Mixed 12-13,1,4,Ada Example (2013) / Dan Demo (2013) / Finn Invented (2013) / Cleo Placeholder (2013),Otters,2:14.88

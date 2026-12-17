@@ -1,0 +1,4 @@
+#!/bin/sh
+# ./report [--source isr] [--competitions id,id]   check saved results -> data/report/report.md
+cd "$(dirname "$0")" || exit 1
+exec docker compose run --rm --no-deps scraper report.py "$@"

@@ -1,0 +1,6 @@
+#!/bin/sh
+# ./test   run all tests in Docker. No website and no database needed.
+set -e
+cd "$(dirname "$0")"
+docker compose run --rm --no-deps -e DATA_DIR=/tmp/data scraper -m unittest discover -s tests -v
+docker compose run --rm --no-deps -v "$PWD/mcp:/app" mcp python -m unittest discover -s tests -v

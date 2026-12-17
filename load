@@ -1,0 +1,6 @@
+#!/bin/sh
+# ./load [--source isr]   write saved competitions (data/json) into the database, no downloads.
+# Re-applies the source's league, course and age rules.
+cd "$(dirname "$0")" || exit 1
+docker compose up -d --wait db || exit 1
+exec docker compose run --rm --no-deps scraper pipeline.py --db-only "$@"

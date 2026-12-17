@@ -1,0 +1,10 @@
+#!/bin/sh
+# ./scrape [options]   download results -> data/json and the database
+#   ./scrape --help
+#   ./scrape --source example --no-db
+cd "$(dirname "$0")" || exit 1
+case " $* " in
+  *" --no-db "*|*" --help "*|*" -h "*) ;;
+  *) docker compose up -d --wait db || exit 1 ;;
+esac
+exec docker compose run --rm --no-deps scraper pipeline.py "$@"

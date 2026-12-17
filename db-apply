@@ -1,0 +1,9 @@
+#!/bin/sh
+# ./db-apply   re-create the v_* views and the mcp_reader role on an existing database
+#              (db/ only runs by itself when the database volume is new). Data is kept.
+set -e
+cd "$(dirname "$0")"
+docker compose up -d --wait db
+docker compose exec db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f /docker-entrypoint-initdb.d/002_views.sql'
+docker compose exec db sh /docker-entrypoint-initdb.d/003_readonly_role.sh
+echo "Views and mcp_reader role applied."
